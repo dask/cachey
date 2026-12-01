@@ -32,6 +32,17 @@ def test_cache():
     assert not c.heap
 
 
+def test_put_replaces_resident_bytes():
+    c = Cache(10, nbytes=len)
+    c.put('x', b'123456', cost=10)
+    c.put('y', b'abc', cost=10)
+
+    c.put('x', b'12345', cost=1)
+    assert c.get('x') == b'12345'
+    assert c.get('y') == b'abc'
+    assert c.total_bytes == 8
+
+
 def test_cache_data_dict():
 
     my_dict = {}
