@@ -89,12 +89,13 @@ class Cache(object):
             nbytes = self.get_nbytes(value)
         if cost >= self.limit and nbytes < self.available_bytes:
             score = self.scorer.touch(key, cost)
-            if (nbytes + self.total_bytes < self.available_bytes or
+            total_bytes = self.total_bytes - self.nbytes.get(key, 0) + nbytes
+            if (total_bytes < self.available_bytes or
                 not self.heap or score > self.heap.peekitem()[1]):
                 self.data[key] = value
                 self.heap[key] = score
                 self.nbytes[key] = nbytes
-                self.total_bytes += nbytes
+                self.total_bytes = total_bytes
                 self.shrink()
 
     def get(self, key, default=None):
